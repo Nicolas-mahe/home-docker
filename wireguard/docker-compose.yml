@@ -1,0 +1,32 @@
+services:
+# Generate a conf from wg-easy and past it on conf's volume under wg_confs/wg0.conf
+  wireguard:
+    restart: ${RESTART:-unless-stopped}
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    hostname: wireguard
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: 1
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - wireguard:/config
+      - /lib/modules:/lib/modules:ro
+    networks:
+      - wireguard
+    healthcheck:
+      test: ["CMD-SHELL", "ping -c 1 -W 3 10.8.0.1 >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  wireguard:
+    name: wireguard
+
+networks:
+  wireguard:
+    name: wireguard
