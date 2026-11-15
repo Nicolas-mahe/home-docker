@@ -224,7 +224,7 @@ services:
       SABLIER_SESSIONS_DEFAULT_DURATION: 30m
       SABLIER_SERVER_METRICS_ENABLED: false
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/traefik/sablier/state:/etc/sablier/state
     networks: 
       - webinternal
