@@ -27,6 +27,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?root user is required}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?root password is required}
+      MINIO_LICENSE: /minio.license
       MINIO_SERVER_URL: https://s3.${PERSONAL_DOMAIN_NAME}
       MINIO_SITE_REGION: eu-east-0
       MINIO_BROWSER_REDIRECT: true
