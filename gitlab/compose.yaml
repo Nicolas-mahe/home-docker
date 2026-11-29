@@ -100,6 +100,12 @@ services:
     depends_on:
       gitlab:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "gitlab-runner", "verify"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
 
 volumes:
   data:

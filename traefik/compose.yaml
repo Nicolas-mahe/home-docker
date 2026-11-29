@@ -35,6 +35,12 @@ services:
       DELETE_ON_STOP: false
     networks:
       - webexpose
+    healthcheck:
+      test: ["CMD-SHELL", "pidof crond >/dev/null && test -s /var/spool/cron/crontabs/root"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   ################# Traefik #################
   whoami:
@@ -117,7 +123,7 @@ services:
       crowdsec:
         condition: service_healthy
       cloudflare-ddns:
-        condition: service_started
+        condition: service_healthy
       # cloudflared:
       #   condition: service_healthy
     networks:
