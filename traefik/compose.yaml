@@ -180,7 +180,7 @@ services:
       # - --entryPoints.websecure.forwardedHeaders.trustedIPs=172.18.0.0/16,172.50.0.0/24
       # - --entryPoints.websecure.proxyProtocol.trustedIPs=172.18.0.0/16,172.50.0.0/24
       - --entrypoints.websecure.http.middlewares=crowdsec@docker
-      - --serversTransport.insecureSkipVerify=true  # need to put a validate cert everywhere for delete it
+      - --serversTransport.insecureSkipVerify=true # need to put a validate cert everywhere for delete it
       - --entrypoints.gitlab-ssh.address=:6322
       - --entrypoints.minecraft.address=:25565
       - --entryPoints.satisfactory-tcp.address=:7777/tcp
