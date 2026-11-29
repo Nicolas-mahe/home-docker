@@ -55,7 +55,7 @@ services:
       # - DNS_SERVER_STATS_ENABLE_IN_MEMORY_STATS: false #This option will enable in-memory stats and only Last Hour data will be available on Dashboard. No stats data will be stored on disk.
       DNS_SERVER_STATS_MAX_STAT_FILE_DAYS: 365 #Max number of days to keep the dashboard stats. Stat files older than the specified number of days will be deleted automatically. Set 0 to disable auto delete.
     volumes:
-      - config:/etc/dns
+      - /${DOCKER_DATA_DIRECTORY}/docker/docker-data/technitium/conf:/etc/dns
       - logs:/var/log/technitium/dns
     networks:
       - webinternal
@@ -70,11 +70,9 @@ services:
       - net.ipv4.ip_local_port_range=1024 65535 #remove when using "host" network mode
 
 volumes:
-    config:
-      name: technitium_config
-    logs:
-      name: technitium_logs
+  logs:
+    name: technitium_logs
 
 networks:
-    webinternal:
-      name: webinternal
+  webinternal:
+    name: webinternal

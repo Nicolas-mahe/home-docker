@@ -25,7 +25,7 @@ services:
       TZ: Europe/Paris
       # ADMIN_TOKEN: ${ADMIN_TOKEN} # only on creation
     volumes:
-      - vaultwarden:/data/
+      - /${DOCKER_DATA_DIRECTORY}/docker/docker-data/vaultwarden:/data/
     expose:
       - 80
     networks:

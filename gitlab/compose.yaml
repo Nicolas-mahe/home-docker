@@ -101,35 +101,6 @@ services:
       gitlab:
         condition: service_healthy
 
-  portabase-agent:
-    restart: ${RESTART:-unless-stopped}
-    image: portabase/agent:latest
-    container_name: portabase-agent-gitlab
-    hostname: portabase-agent-gitlab
-    labels:
-      #sablier
-      sablier.enable: true
-      sablier.group: gitlab,portabase
-      sablier.running-hours: "03:50-06:30"
-    environment:
-      TZ: Europe/Paris
-      APP_ENV: production
-      LOG: info
-      EDGE_KEY: ${PORTABASE_EDGE_KEY:?edge key is required}
-      MAX_CONCURRENT_BACKUPS: 1
-    volumes:
-      - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/portabase/agents/gitlab:/config
-      # gitlab data volumes to backup
-      - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/gitlab/backups:/var/opt/gitlab/backups
-      - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/gitlab/config:/etc/gitlab
-      # gitlab-runner data volumes to backup
-      - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/gitlab/runner-config:/etc/gitlab-runner
-    networks:
-      - portabase-agent # needed for the agent to reach the S3 app & portabase
-    depends_on:
-      gitlab:
-        condition: service_healthy
-
 volumes:
   data:
   logs:
@@ -138,7 +109,5 @@ volumes:
 networks:
   gitlab:
     name: gitlab
-  portabase-agent:
-    name: portabase-agent
   webinternal:
     name: webinternal

@@ -69,7 +69,6 @@ services:
           memory: 1000M
     volumes:
       - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/mealie:/app/data/
-      - backups:/app/data/backups
     networks:
       - mealie
       - webinternal
@@ -102,8 +101,6 @@ services:
 volumes:
   postgres:
     name: mealie-postgres
-  backups:
-    name: mealie-backups
 
 networks:
   mealie:
