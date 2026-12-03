@@ -1,0 +1,90 @@
+services:
+  backend:
+    restart: ${RESTART:-unless-stopped}
+    image: ghcr.io/pouzor/homelable-backend:latest
+    container_name: homelable-backend
+    hostname: homelable-backend
+    cap_add:
+      - NET_RAW
+    labels: 
+      #sablier
+      sablier.enable: true
+      sablier.group: homelable
+    env_file:
+      - .env
+    environment:
+      SQLITE_PATH: /app/data/homelab.db
+      CORS_ORIGINS: '["http://localhost:3000"]'
+    volumes:
+      - backend_data:/app/data
+    network_mode: host
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${PERSONAL_HOMELABLE_BACKEND_PORT}"
+
+  frontend:
+    restart: ${RESTART:-unless-stopped}
+    image: ghcr.io/pouzor/homelable-frontend:latest
+    container_name: homelable-frontend
+    hostname: homelable-frontend
+    labels:
+      traefik.enable: true
+      traefik.http.routers.homelable.tls: true
+      traefik.http.routers.homelable.tls.certresolver: cloudflare
+      traefik.http.routers.homelable.middlewares: authelia@docker,sablier-homelable@docker,web-utils@docker
+      traefik.http.routers.homelable.entrypoints: websecure
+      traefik.http.routers.homelable.rule: Host(`homelable.${PERSONAL_DOMAIN_NAME}`)
+      traefik.http.routers.homelable.service: homelable
+      traefik.http.services.homelable.loadbalancer.server.port: 80
+      #sablier
+      sablier.enable: true
+      sablier.group: homelable
+      traefik.docker.allownonrunning: true
+      traefik.http.middlewares.sablier-homelable.plugin.sablier.group: homelable
+      traefik.http.middlewares.sablier-homelable.plugin.sablier.dynamic.displayName: homelable
+    depends_on:
+      - backend
+    networks:
+      - webinternal
+    # Backend on network_mode: host (see INSTALLATION.md, "Scanning from Docker")?
+    # `backend` no longer resolves from this network; keep the frontend here and
+    # point nginx at the host instead:
+    environment:
+      BACKEND_UPSTREAM: "host.docker.internal:${PERSONAL_HOMELABLE_BACKEND_PORT}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # mcp:
+  #   restart: ${RESTART:-unless-stopped}
+  #   image: ghcr.io/pouzor/homelable-mcp:latest
+  #   container_name: homelable-mcp
+  #   hostname: homelable-mcp
+  #   labels: 
+  #     #sablier
+  #     sablier.enable: true
+  #     sablier.group: homelable
+  #   ports:
+  #     - "8001:8001"
+  #   env_file:
+  #     - .env
+  #   environment:
+  #     BACKEND_URL: "http://host.docker.internal:${PERSONAL_HOMELABLE_BACKEND_PORT}"
+  #   depends_on:
+  #     - backend
+  #   networks:
+  #     - homelable
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
+
+volumes:
+  backend_data:
+
+networks:
+  # homelable:
+  #   name: homelable
+  webinternal:
+    name: webinternal
