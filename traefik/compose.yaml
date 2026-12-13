@@ -112,7 +112,7 @@ services:
       - 993   # IMAP4 (implicit TLS)
       # - 995   # POP3 (implicit TLS)
       - 6322  # Gitlab SSH
-      # - 8080  # dashboard
+      - 8080  # dashboard
       - 8082  # ping
       - 25565 # Minecraft
       - 7777  # Satisfactory
@@ -332,8 +332,10 @@ services:
         crowdsecurity/home-assistant
         crowdsecurity/linux
         crowdsecurity/linux-lpe
+        crowdsecurity/nginx
         crowdsecurity/nextcloud
         crowdsecurity/whitelist-good-actors
+        andreasbrett/paperless-ngx
         LePresidente/authelia
         LePresidente/grafana
         crowdsecurity/traefik

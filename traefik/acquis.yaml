@@ -48,3 +48,17 @@ labels:
   type: gitlab
 docker_host: tcp://docker-proxy-ro:2375
 ---
+source: docker
+container_name:
+  - web-skyblog1
+  - web-skyblog2
+labels:
+  type: nginx
+docker_host: tcp://docker-proxy-ro:2375
+---
+source: docker
+container_name:
+  - paperless-server
+labels:
+  type: PAPERLESS-NGX
+docker_host: tcp://docker-proxy-ro:2375
