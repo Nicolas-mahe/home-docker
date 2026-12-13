@@ -10,3 +10,8 @@ Checks whether the AI server host is reachable and, if it is, connects over SSH 
 ```bash
 if /bin/ping ${PERSONAL_NETWORK}.4 -c 1; then /bin/ssh -p ${PERSONAL_SSH_PORT} root@${PERSONAL_NETWORK}.4 "shutdown 1"; fi
 ```
+
+## Apps Backups
+```bash
+bash /${DOCKER_DATA_DIRECTORY}/repos/home-docker/gitlab/backup.sh ; bash /${DOCKER_DATA_DIRECTORY}/repos/home-docker/mealie/backup.sh ; bash /${DOCKER_DATA_DIRECTORY}/repos/home-docker/vaultwarden/backup.sh
+```
