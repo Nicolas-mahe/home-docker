@@ -112,7 +112,7 @@ services:
       - 993   # IMAP4 (implicit TLS)
       # - 995   # POP3 (implicit TLS)
       - 6322  # Gitlab SSH
-      - 8080  # dashboard
+      # - 8080  # dashboard
       - 8082  # ping
       - 25565 # Minecraft
       - 7777  # Satisfactory
@@ -149,7 +149,7 @@ services:
       - --log.nocolor=false
       - --accesslog=true
       - --api.dashboard=true
-      - --api.insecure=true
+      # - --api.insecure=true
       - --ping=true
       - --ping.entryPoint=ping
       - --metrics.addinternals
@@ -341,7 +341,7 @@ services:
         gauth-fr/immich
         timokoessler/gitlab
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/traefik/crowdsec/config:/etc/crowdsec #Config Crowdsec
       - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/traefik/crowdsec/html:/etc/traefik/conf #Additional Config Crowdsec
       - /${DOCKER_DATA_DIRECTORY:?data path is required}/docker/docker-data/traefik/crowdsec/data:/var/lib/crowdsec/data/ #Config Crowdsec

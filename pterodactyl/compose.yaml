@@ -94,7 +94,7 @@ services:
       WINGS_GID: 0
       WINGS_USERNAME: pterodactyl
     volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "/var/lib/docker/containers/:/var/lib/docker/containers/"
       - "./pterodactyl/wings/conf:/etc/pterodactyl/"
       - "./pterodactyl/wings/lib:/var/lib/pterodactyl/"

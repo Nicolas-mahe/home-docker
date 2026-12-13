@@ -10,5 +10,5 @@ services:
       STACKS_DIR: /data/stacks
       TOKEN: ${TOKEN}
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /${DOCKER_REPOS_DIRECTORY:?repositories path is required}/repos:/data/stacks
