@@ -6,15 +6,11 @@ services:
     hostname: homelable-backend
     cap_add:
       - NET_RAW
-    labels: 
-      #sablier
-      sablier.enable: true
-      sablier.group: homelable
     env_file:
       - .env
-    environment:
-      SQLITE_PATH: /app/data/homelab.db
-      CORS_ORIGINS: '["http://localhost:3000"]'
+    # environment:
+    #   SQLITE_PATH: /app/data/homelab.db
+    #   CORS_ORIGINS: '["http://localhost:3000"]'
     volumes:
       - backend_data:/app/data
     network_mode: host
