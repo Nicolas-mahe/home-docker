@@ -10,7 +10,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges=true
-    # labels:
+    labels:
       # traefik.enable: true
       # traefik.http.routers.upsnap.tls: true
       # traefik.http.routers.upsnap.tls.certresolver: cloudflare
@@ -19,10 +19,17 @@ services:
       # traefik.http.routers.upsnap.rule: Host(`upsnap.${PERSONAL_DOMAIN_NAME}`)
       # traefik.http.routers.upsnap.service: upsnap
       # traefik.http.services.upsnap.loadBalancer.server.port: 8082
+      
+      #sablier
+      sablier.enable: true
+      sablier.group: upsnap
+      traefik.docker.allownonrunning: true
+      traefik.http.middlewares.sablier-upsnap.plugin.sablier.group: upsnap
+      traefik.http.middlewares.sablier-upsnap.plugin.sablier.dynamic.displayName: upsnap
     environment:
       TZ: Europe/Paris
       UPSNAP_HTTP_LISTEN: 0.0.0.0:8082
-      UPSNAP_INTERVAL: '*/10 * * * * *' # Sets the interval in which the devices are pinged
+      UPSNAP_INTERVAL: '*/15 * * * * *' # Sets the interval in which the devices are pinged
       UPSNAP_LOG_LEVEL: INFO # Console level for UpSnap logs: DEBUG, INFO, WARN, ERROR, or OFF
       UPSNAP_SCAN_RANGE: ${UPSNAP_SCAN_RANGE:-192.168.1}.0/24 # Scan range is used for device discovery on local network
       UPSNAP_SCAN_TIMEOUT: 500ms # Scan timeout is nmap's --host-timeout value to wait for devices (https://nmap.org/book/man-performance.html)
@@ -45,3 +52,6 @@ services:
     dns:
       - ${UPSNAP_SCAN_RANGE:-192.168.1}.2
       - ${UPSNAP_SCAN_RANGE:-192.168.1}.1
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://127.0.0.1:8082/api/health' || exit 1"]
+      interval: 10s
