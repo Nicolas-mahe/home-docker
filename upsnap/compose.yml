@@ -1,0 +1,47 @@
+services:
+  upsnap:
+    restart: ${RESTART_POLICY:-unless-stopped}
+    image: ghcr.io/seriousm4x/upsnap:${TAG:-latest} # images are also available on docker hub: seriousm4x/upsnap:5
+    container_name: upsnap
+    hostname: upsnap
+    cap_add:
+      - NET_RAW # NET_RAW is required for privileged ping, network device scan and ip address tracking (nmap)
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges=true
+    # labels:
+      # traefik.enable: true
+      # traefik.http.routers.upsnap.tls: true
+      # traefik.http.routers.upsnap.tls.certresolver: cloudflare
+      # traefik.http.routers.upsnap.middlewares: authelia@docker
+      # traefik.http.routers.upsnap.entrypoints: websecure
+      # traefik.http.routers.upsnap.rule: Host(`upsnap.${PERSONAL_DOMAIN_NAME}`)
+      # traefik.http.routers.upsnap.service: upsnap
+      # traefik.http.services.upsnap.loadBalancer.server.port: 8082
+    environment:
+      TZ: Europe/Paris
+      UPSNAP_HTTP_LISTEN: 0.0.0.0:8082
+      UPSNAP_INTERVAL: '*/10 * * * * *' # Sets the interval in which the devices are pinged
+      UPSNAP_LOG_LEVEL: INFO # Console level for UpSnap logs: DEBUG, INFO, WARN, ERROR, or OFF
+      UPSNAP_SCAN_RANGE: ${UPSNAP_SCAN_RANGE:-192.168.1}.0/24 # Scan range is used for device discovery on local network
+      UPSNAP_SCAN_TIMEOUT: 500ms # Scan timeout is nmap's --host-timeout value to wait for devices (https://nmap.org/book/man-performance.html)
+    #   UPSNAP_PING_PRIVILEGED: true # Default is true. Set to false for unprivileged ping
+    #     For Linux hosts, unprivileged pings REQUIRES the host to set 'sysctl net.ipv4.ping_group_range="0 2147483647"'
+    #     or another suitable value to grant the group access to send ping and WOL magic packets.
+
+    volumes:
+      - /${DOCKER_DATA_DIRECTORY}/docker/docker-data/upsnap:/app/pb_data
+      - /${DOCKER_DATA_DIRECTORY}/docker/docker-data/upsnap/shutdown-ssh_rsa:/root/.ssh/id_rsa:ro
+      - /${DOCKER_DATA_DIRECTORY}/repos/home-docker/SCRIPT:/SCRIPT:ro
+    network_mode: host # host is required for WOL magic packets
+    # # If you want to use FQDN instead of an IP and it is a ".local" domain, avahi and dbus must be installed on 
+    # # the host, and the host dbus must be mounted in the container.
+    # # Before uncommmenting, ensure you are familiar with potential security implications of mounting dbus
+    #   - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket:ro
+
+    # # To use a non-root user, create the mountpoint first (mkdir data) so that it has the right permission.
+    # user: ${UID:-1000}:${GID:-1000}
+    dns:
+      - ${UPSNAP_SCAN_RANGE:-192.168.1}.2
+      - ${UPSNAP_SCAN_RANGE:-192.168.1}.1
