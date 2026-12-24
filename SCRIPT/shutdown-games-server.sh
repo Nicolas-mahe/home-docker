@@ -13,7 +13,7 @@ MINECRAFT_CONTAINER_NAME="${4:-minecraft-atm}"
 
 if ping -c 2 -W 2 "$REMOTE_HOST" > /dev/null 2>&1; then
 
-    /bin/ssh -p "$REMOTE_PORT" "$REMOTE_USER"@"$REMOTE_HOST" \
+    ssh -p "$REMOTE_PORT" "$REMOTE_USER"@"$REMOTE_HOST" \
         bash -s -- "$MINECRAFT_CONTAINER_NAME" <<'REMOTE_SCRIPT'
     MINECRAFT_CONTAINER_NAME="$1"
 
@@ -58,7 +58,7 @@ if ping -c 2 -W 2 "$REMOTE_HOST" > /dev/null 2>&1; then
         echo "$MINECRAFT_CONTAINER_NAME is not running"
     fi
 
-    shutdown 1
+    sudo shutdown 1
 REMOTE_SCRIPT
 else
     echo "$REMOTE_HOST unreachable by ping, already powered off or there is a network issue."
