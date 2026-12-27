@@ -13,9 +13,11 @@ MINECRAFT_CONTAINER_NAME="${4:-minecraft-atm}"
 
 if ping -c 2 -W 2 "$REMOTE_HOST" > /dev/null 2>&1; then
 
-    ssh -p "$REMOTE_PORT" "$REMOTE_USER"@"$REMOTE_HOST" \
+    ssh -o "StrictHostKeyChecking=no" -p "$REMOTE_PORT" "$REMOTE_USER"@"$REMOTE_HOST" \
         bash -s -- "$MINECRAFT_CONTAINER_NAME" <<'REMOTE_SCRIPT'
     MINECRAFT_CONTAINER_NAME="$1"
+
+    shutdown -c
 
     if docker inspect -f '{{.State.Running}}' "$MINECRAFT_CONTAINER_NAME" 2>/dev/null | grep -qx true; then
 
