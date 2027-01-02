@@ -1,0 +1,30 @@
+services:
+   withoutbg:
+    restart: ${RESTART:-unless-stopped}
+    image: withoutbg/withoutbg-openweights-v4-app-cpu:latest
+    container_name: withoutbg
+    hostname: withoutbg
+    labels:
+      traefik.enable: true
+      traefik.http.routers.withoutbg.tls: true
+      traefik.http.routers.withoutbg.tls.certresolver: cloudflare
+      traefik.http.routers.withoutbg.middlewares: authelia@docker,sablier-withoutbg@docker,web-utils@docker
+      traefik.http.routers.withoutbg.entrypoints: websecure
+      traefik.http.routers.withoutbg.rule: Host(`supp-ar.${PERSONAL_DOMAIN_NAME}`)
+      traefik.http.routers.withoutbg.service: withoutbg
+      traefik.http.services.withoutbg.loadBalancer.server.port: 8080
+      #sablier
+      sablier.enable: true
+      sablier.group: withoutbg
+      traefik.docker.allownonrunning: true
+      traefik.http.middlewares.sablier-withoutbg.plugin.sablier.group: withoutbg
+      traefik.http.middlewares.sablier-withoutbg.plugin.sablier.dynamic.displayName: WithoutBG
+    environment:
+      TZ: Europe/Paris
+    ports:
+      - "8090:8080"
+    networks:
+      - webinternal
+networks:
+  webinternal:
+    name: webinternal
